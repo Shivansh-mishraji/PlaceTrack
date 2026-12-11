@@ -24,16 +24,16 @@ while True:
     choice = input("Enter your choice number: ").strip()
 
     if choice == "1":
-        # Validate application count
         while True:
             try:
                 count = int(input("Enter count: "))
-                if count <= 0:
-                    print("Count must be greater than zero.")
-                else:
-                    break
             except ValueError:
                 print("Enter a valid integer.")
+            else:
+                if 1 <= count <= 100:
+                    break
+                else:
+                    print("Count must be between 1 and 100.")
 
         for i in range(count):
             application = {}
