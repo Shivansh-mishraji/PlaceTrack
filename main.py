@@ -1,8 +1,115 @@
 from datetime import datetime
 
-print("Welcome to PlaceTrack v0.0.5")
+def display_menu():
+    print("""
+        ========== MAIN MENU ==========
+        1. Add Application
+        2. View All Applications
+        3. Exit
+        ===============================
+        """)
+    
+def get_application_count():
+    while True: 
+        try:
+            count = int(input("Enter count: "))
+        except ValueError:
+            print("Enter a valid integer.")
+        else:
+            if 1 <= count <= 100:
+                return count
+            else:
+                print("Count must be between 1 and 100.")
 
-applications = []
+def get_required_field(prompt):
+    while True:
+        value = input(prompt).strip()
+
+        if not value:
+            print("This field cannot be empty.")
+        else:
+            return value
+        
+def get_valid_date():
+     while True:
+        date = input("Enter Date (DD-MM-YYYY): ").strip()
+        try:
+            parsed_date = datetime.strptime(date, "%d-%m-%Y")
+            formatted_date = (
+                f"{parsed_date.day:02d}-"
+                f"{parsed_date.month:02d}-"
+                f"{parsed_date.year:04d}"
+            )
+            if date != formatted_date:
+                print("Date must be in DD-MM-YYYY format.")
+                continue
+            
+            return formatted_date
+        except ValueError:
+            print("Invalid date. Enter a valid DD-MM-YYYY date.")
+
+def get_valid_status():
+    while True:
+        status = input("Enter Status: ").strip().capitalize()
+        if not status:
+            print("Status cannot be empty.")
+        elif status not in valid_statuses:
+            print("Invalid status.")
+            print("Allowed statuses:", ", ".join(valid_statuses))
+        else:
+            return status
+        
+def add_applications(applications):
+    count = get_application_count()
+
+    for i in range(count):
+        application = {}
+
+        # Collect and validate application details
+        print(f"\nEnter details for Application {i + 1}")
+        
+        # Validate company name
+        company_name = get_required_field("Enter Company Name: ")
+        application["company_name"] = company_name
+        
+
+        # Validate roll_no
+        roll_no = get_required_field("Enter roll_no Number: ")
+        application["roll_no"] = roll_no
+
+        # Validate location
+        location = get_required_field("Enter Location: ")
+        application["location"] = location
+
+        # Validate date
+        formatted_date = get_valid_date()
+        application["date"] = formatted_date
+
+        # Validate and normalize status
+        print("\nAllowed statuses:", ", ".join(valid_statuses))
+        status = get_valid_status()
+        application["status"] = status
+
+        applications.append(application)
+        print(f"Application {i + 1} added successfully.")
+
+def view_applications(applications):
+    if not applications:
+        print("No applications found.")
+        return
+        
+    print("\n======= APPLICATION DETAILS =======")
+
+    for i, application in enumerate(applications, start=1):
+        print(f"\nApplication {i}")
+        print("-----------------------------------")
+        print(f"Company  : {application['company_name']}")
+        print(f"roll_no  : {application['roll_no']}")
+        print(f"Location : {application['location']}")
+        print(f"Date     : {application['date']}")
+        print(f"Status   : {application['status']}")
+
+    print(f"\nTotal applications: {len(applications)}")
 
 valid_statuses = [
     "Applied",
@@ -12,121 +119,30 @@ valid_statuses = [
     "Withdrawn",
 ]
 
-while True:
-    print("""
-    ========== MAIN MENU ==========
-    1. Add Application
-    2. View All Applications
-    3. Exit
-    ===============================
-    """)
+def main():
+    print("Welcome to PlaceTrack v0.0.6")
 
-    choice = input("Enter your choice number: ").strip()
+    applications = []
+    
+    while True:
+        display_menu()
 
-    if choice == "1":
-        while True:
-            try:
-                count = int(input("Enter count: "))
-            except ValueError:
-                print("Enter a valid integer.")
-            else:
-                if 1 <= count <= 100:
-                    break
-                else:
-                    print("Count must be between 1 and 100.")
+        choice = input("Enter your choice number: ").strip()
 
-        for i in range(count):
-            application = {}
-            print(f"\nEnter details for Application {i + 1}")
+        if choice == "1":
+            add_applications(applications)    
+            print("\nAll applications added successfully.")
 
-            # Validate company name
-            while True:
-                company_name = input("Enter Company Name: ").strip()
-                if not company_name:
-                    print("Company name cannot be empty.")
-                else:
-                    application["company_name"] = company_name
-                    break
+        elif choice == "2":
+            view_applications(applications)
 
-            # Validate role
-            while True:
-                role = input("Enter Your Role: ").strip()
-                if not role:
-                    print("Role cannot be empty.")
-                else:
-                    application["role"] = role
-                    break
+        elif choice == "3":
 
-            # Validate location
-            while True:
-                location = input("Enter Location: ").strip()
-                if not location:
-                    print("Location cannot be empty.")
-                else:
-                    application["location"] = location
-                    break
+            print("Thank you for using PlaceTrack!")
+            break
 
-            # Validate date
-            while True:
-                date = input("Enter Date (DD-MM-YYYY): ").strip()
-                try:
-                    parsed_date = datetime.strptime(date, "%d-%m-%Y")
-                    formatted_date = (
-                        f"{parsed_date.day:02d}-"
-                        f"{parsed_date.month:02d}-"
-                        f"{parsed_date.year:04d}"
-                    )
-                    if date != formatted_date:
-                        print("Date must be in DD-MM-YYYY format.")
-                        continue
-                    application["date"] = formatted_date
-                    break
-                except ValueError:
-                    print("Invalid date. Enter a valid DD-MM-YYYY date.")
+        else:
+            print("Invalid choice. Please try again.")
 
-            # Validate and normalize status
-            print("\nAllowed statuses:", ", ".join(valid_statuses))
-
-            while True:
-                status = input("Enter Status: ").strip().capitalize()
-                if not status:
-                    print("Status cannot be empty.")
-                elif status not in valid_statuses:
-                    print("Invalid status.")
-                    print("Allowed statuses:", ", ".join(valid_statuses))
-                else:
-                    application["status"] = status
-                    break
-
-            # Store only completely validated applications
-            applications.append(application)
-
-            print(f"Application {i + 1} added successfully.")
-
-        print("\nAll applications added successfully.")
-
-    elif choice == "2":
-        if not applications:
-            print("No applications found.")
-            continue
-
-        print("\n======= APPLICATION DETAILS =======")
-
-        for i, application in enumerate(applications, start=1):
-            print(f"\nApplication {i}")
-            print("-----------------------------------")
-            print(f"Company  : {application['company_name']}")
-            print(f"Role     : {application['role']}")
-            print(f"Location : {application['location']}")
-            print(f"Date     : {application['date']}")
-            print(f"Status   : {application['status']}")
-
-        print(f"\nTotal applications: {len(applications)}")
-
-    elif choice == "3":
-
-        print("Thank you for using PlaceTrack!")
-        break
-
-    else:
-        print("Invalid choice. Please try again.")
+if __name__ == "__main__":
+    main()
