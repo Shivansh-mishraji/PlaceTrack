@@ -1,5 +1,66 @@
 from datetime import datetime
 
+def update_application(applications):
+    if not applications:
+        print("No applications found.")
+        return
+    view_applications(applications)
+    try:    
+        number = int(input("Enter the application number: "))
+    except ValueError:
+        print("Invalid input")
+    else:
+        if (len(applications)>=number>0):
+            application = applications[number - 1]
+            print("""
+            ======= UPDATE APPLICATION =======
+                1. Company Name
+                2. Roll Number
+                3. Location
+                4. Date
+                5. Status
+                6. Cancel
+            ==================================
+            """)
+            try:
+                choice = int(input("Enter your choice: "))
+            except ValueError:
+                print("Incorrect choice")
+            else:
+                if choice == 1:
+                    company_name = get_required_field("Enter Company Name: ")
+                    application["company_name"] = company_name
+                    print("Application Updated Successfully")
+                    display_application(application,number)
+                elif choice == 2:
+                    roll_no = get_required_field("Enter Roll Number: ")
+                    application["roll_no"] = roll_no
+                    print("Application Updated Successfully")
+                    display_application(application,number)
+                elif choice == 3:
+                    location = get_required_field("Enter Location: ")
+                    application["location"] = location
+                    print("Application Updated Successfully")
+                    display_application(application,number)
+                elif choice == 4:
+                    formatted_date = get_valid_date()
+                    application["date"] = formatted_date
+                    print("Application Updated Successfully")
+                    display_application(application,number)
+                elif choice == 5:
+                    print("\nAllowed statuses:", ", ".join(valid_statuses))
+                    status = get_valid_status()
+                    application["status"] = status
+                    print("Application Updated Successfully")
+                    display_application(application,number)
+                elif choice == 6:
+                    print("Update cancelled.")
+                    return
+                else:
+                    print("Invalid choice")
+        else:
+            print("invalid application number")
+            
 def display_application(application, i):
     print(f"\nApplication {i}")
     print("-----------------------------------")
@@ -17,7 +78,7 @@ def filter_applications(applications):
     count = 0
     for i, application in enumerate(applications, start=1):
         if (application["status"] == status):
-            count+= 1
+            count += 1
             display_application(application, i)
     
     print(f"\nTotal applications: {count}")
@@ -31,7 +92,8 @@ def display_menu():
         2. View All Applications
         3. Search by Company
         4. Filter by Status
-        5. Exit
+        5. Update Application
+        6. Exit
         ===============================
         """)
 
@@ -43,7 +105,7 @@ def search_applications(applications):
     count = 0
     for i, application in enumerate(applications, start=1):
         if (company_name.lower() in application["company_name"].lower()):
-            count+= 1
+            count += 1
             display_application(application, i)
     
     print(f"\nTotal applications: {count}")
@@ -155,7 +217,7 @@ valid_statuses = [
 ]
 
 def main():
-    print("Welcome to PlaceTrack v0.0.7")
+    print("Welcome to PlaceTrack v0.0.8")
 
     applications = []
     
@@ -176,8 +238,11 @@ def main():
 
         elif choice == "4":
             filter_applications(applications)
-
+            
         elif choice == "5":
+            update_application(applications)
+
+        elif choice == "6":
 
             print("Thank you for using PlaceTrack!")
             break
