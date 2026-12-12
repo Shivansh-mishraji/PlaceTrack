@@ -1,14 +1,55 @@
 from datetime import datetime
 
+def display_application(application, i):
+    print(f"\nApplication {i}")
+    print("-----------------------------------")
+    print(f"Company  : {application['company_name']}")
+    print(f"roll_no  : {application['roll_no']}")
+    print(f"Location : {application['location']}")
+    print(f"Date     : {application['date']}")
+    print(f"Status   : {application['status']}")
+
+def filter_applications(applications):
+    if not applications:
+        print("No applications found.")
+        return
+    status = get_valid_status()
+    count = 0
+    for i, application in enumerate(applications, start=1):
+        if (application["status"] == status):
+            count+= 1
+            display_application(application, i)
+    
+    print(f"\nTotal applications: {count}")
+    if count == 0:
+        print("No Matching Applications Found")
+
 def display_menu():
     print("""
         ========== MAIN MENU ==========
         1. Add Application
         2. View All Applications
-        3. Exit
+        3. Search by Company
+        4. Filter by Status
+        5. Exit
         ===============================
         """)
+
+def search_applications(applications):
+    if not applications:
+        print("No applications found.")
+        return
+    company_name = get_required_field("Enter Company Name: ")
+    count = 0
+    for i, application in enumerate(applications, start=1):
+        if (company_name.lower() in application["company_name"].lower()):
+            count+= 1
+            display_application(application, i)
     
+    print(f"\nTotal applications: {count}")
+    if count == 0:
+        print("No Matching Applications Found")
+
 def get_application_count():
     while True: 
         try:
@@ -74,7 +115,7 @@ def add_applications(applications):
         
 
         # Validate roll_no
-        roll_no = get_required_field("Enter roll_no Number: ")
+        roll_no = get_required_field("Enter Roll Number: ")
         application["roll_no"] = roll_no
 
         # Validate location
@@ -101,13 +142,7 @@ def view_applications(applications):
     print("\n======= APPLICATION DETAILS =======")
 
     for i, application in enumerate(applications, start=1):
-        print(f"\nApplication {i}")
-        print("-----------------------------------")
-        print(f"Company  : {application['company_name']}")
-        print(f"roll_no  : {application['roll_no']}")
-        print(f"Location : {application['location']}")
-        print(f"Date     : {application['date']}")
-        print(f"Status   : {application['status']}")
+        display_application(application, i)
 
     print(f"\nTotal applications: {len(applications)}")
 
@@ -120,7 +155,7 @@ valid_statuses = [
 ]
 
 def main():
-    print("Welcome to PlaceTrack v0.0.6")
+    print("Welcome to PlaceTrack v0.0.7")
 
     applications = []
     
@@ -137,6 +172,12 @@ def main():
             view_applications(applications)
 
         elif choice == "3":
+            search_applications(applications)
+
+        elif choice == "4":
+            filter_applications(applications)
+
+        elif choice == "5":
 
             print("Thank you for using PlaceTrack!")
             break
