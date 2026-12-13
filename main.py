@@ -1,5 +1,36 @@
 from datetime import datetime
 
+def delete_application(applications):
+    if not applications:
+        print("Applications Not Found.")
+        return
+    view_applications(applications)
+    try:
+        number = int(input("Select an appplication number to delete: "))
+    except ValueError:
+        print("Invalid Input")
+    else:
+        if (len(applications)>=number>0):
+            application = applications[number-1]
+            display_application(application,number)
+            while True:
+                confirmation = input("Are you sure you want to delete this application? (Y/N): ").strip().upper()
+                if confirmation == "Y":
+                    del applications[number-1]
+                    print("Application Deleted Successfully.")
+                    print(f"Remaining Applications: {len(applications)}")
+                    break
+                elif confirmation == "N":
+                    print("Deletion Cancelled.")
+                    print(f"Remaining Applications: {len(applications)}")
+                    return
+                else:
+                    print("Invalid confirmation. Enter Y or N.")
+                    continue
+                    
+        else :
+            print("Invalid Application Number.")
+
 def update_application(applications):
     if not applications:
         print("No applications found.")
@@ -93,7 +124,8 @@ def display_menu():
         3. Search by Company
         4. Filter by Status
         5. Update Application
-        6. Exit
+        6. Delete Application
+        7. Exit
         ===============================
         """)
 
@@ -217,7 +249,7 @@ valid_statuses = [
 ]
 
 def main():
-    print("Welcome to PlaceTrack v0.0.8")
+    print("Welcome to PlaceTrack v0.0.9")
 
     applications = []
     
@@ -243,6 +275,9 @@ def main():
             update_application(applications)
 
         elif choice == "6":
+            delete_application(applications)
+
+        elif choice == "7":
 
             print("Thank you for using PlaceTrack!")
             break
