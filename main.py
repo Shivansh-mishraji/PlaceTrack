@@ -2,10 +2,10 @@ from datetime import datetime
 import json
 import uuid
 import os
+from config import FILE_NAME, valid_statuses
+from storage import validate_application, load_applications, save_applications
 
 def update_field(applications, application, key, new_value):
-    key = "company_name"
-
     old_value = application[key]
     application[key] = new_value
     save = save_applications(applications)
@@ -15,84 +15,12 @@ def update_field(applications, application, key, new_value):
         application[key] = old_value
         return False
 
-def validate_application(application):
-    required_keys = {
-    "application_id",
-    "company_name",
-    "roll_no",
-    "location",
-    "date",
-    "status"
-    }
-    if not isinstance(application, dict):
-        return False
-
-    if not required_keys.issubset(application.keys()):
-        return False
-    for key in required_keys:
-        value = application[key]
-
-        if not isinstance(value, str):
-            return False
-
-        if not value.strip():
-            return False
-    if application["status"] not in valid_statuses:
-            return False
-    return True
-
 def find_application_by_id(applications, application_id):
     for application in applications:
         if application["application_id"] == application_id:
             return application
     return None
-
-def load_applications():
-    try:
-        with open(FILE_NAME, "r", encoding = "utf-8") as file:
-            data = json.load(file)
-
-            if not isinstance(data, list):
-                print("Data must be a list.")
-                return None
-
-            for application in data:
-                if not validate_application(application):
-                    print("Invalid application data.")
-                    return None
-            return data
-            
-    except FileNotFoundError:
-        return []
-    except json.JSONDecodeError:
-        print("Invalid JSON Data.")
-        return None
-    except OSError:
-        print("Disk full or other filesystem failure")
-    except UnicodeDecodeError as error:
-        print(error)
-        return None
-
-def save_applications(applications):
-    try:
-        with open("applications.tmp", "w", encoding = "utf-8") as file:
-            json.dump(applications,file,indent=4)    
-        os.replace("applications.tmp", FILE_NAME)
-        return True
-        
-    except FileNotFoundError:
-        print("File not Found.")
-        return False
-    except OSError as error:
-        print(error)
-        return False
-    finally:
-        try:
-            if os.path.exists("applications.tmp"):
-                os.remove("applications.tmp")
-        except OSError as error:
-                print(error)
-                
+               
 def delete_application(applications):
     if not applications:
         print("Applications Not Found.")
@@ -158,55 +86,31 @@ def update_application(applications):
             else:
                 if choice == 1:
                     company_name = get_required_field("Enter Company Name: ")
-                    c = application["company_name"]
-                    application["company_name"] = company_name
-                    save = save_applications(applications)
-                    if save:
+
+                    if update_field(applications, application, "company_name", company_name):
                         print("Application Updated Successfully")
-                        display_application(application,number)
-                    else:
-                        application["company_name"] = c
+                        display_application(application, number)
                 elif choice == 2:
                     roll_no = get_required_field("Enter Roll Number: ")
-                    r = application["roll_no"]
-                    application["roll_no"] = roll_no
-                    save = save_applications(applications)
-                    if save:
+                    if update_field(applications, application,"roll_no", roll_no):
                         print("Application Updated Successfully")
-                        display_application(application,number)
-                    else:
-                        application["roll_no"] = r
+                        display_application(application, number)    
                 elif choice == 3:
                     location = get_required_field("Enter Location: ")
-                    l = application["location"]
-                    application["location"] = location
-                    save = save_applications(applications)
-                    if save:
+                    if update_field(applications, application, "location", location):
                         print("Application Updated Successfully")
-                        display_application(application,number)
-                    else:
-                        application["location"] = l
+                        display_application(application, number)
                 elif choice == 4:
                     formatted_date = get_valid_date()
-                    d = application["date"]
-                    application["date"] = formatted_date
-                    save = save_applications(applications)
-                    if save:
+                    if update_field(applications, application, "date", formatted_date):
                         print("Application Updated Successfully")
-                        display_application(application,number)
-                    else:
-                        application["date"] = d
+                        display_application(application, number)
                 elif choice == 5:
                     print("\nAllowed statuses:", ", ".join(valid_statuses))
                     status = get_valid_status()
-                    s = application["status"]
-                    application["status"] = status
-                    save = save_applications(applications)
-                    if save:
+                    if update_field(applications, application, "status", status):
                         print("Application Updated Successfully")
-                        display_application(application,number)
-                    else:
-                        application["status"] = s
+                        display_application(application, number)
                 elif choice == 6:
                     print("Update cancelled.")
                     return
@@ -375,16 +279,6 @@ def view_applications(applications):
         display_application(application, i)
 
     print(f"\nTotal applications: {len(applications)}")
-
-valid_statuses = [
-    "Applied",
-    "Interviewing",
-    "Offered",
-    "Rejected",
-    "Withdrawn",
-]
-
-FILE_NAME = "applications.json"
 
 def main():
     print("Welcome to PlaceTrack v0.0.10")
