@@ -1,4 +1,37 @@
 from datetime import datetime
+import json
+
+def load_applications():
+    try:
+        with open(FILE_NAME, "r", encoding = "utf-8") as file:
+            data = json.load(file)
+            if isinstance(data,list):
+                return data
+            else:
+                print("Data should be of List Data Type.")
+                return None
+    except FileNotFoundError:
+        return []
+    except json.JSONDecodeError:
+        print("Invalid JSON Data.")
+        return None
+    except OSError:
+        print("Disk full or other filesystem failure")
+    except UnicodeDecodeError as error:
+        print(error)
+        return None
+
+def save_applications(applications):
+    try:
+        with open(FILE_NAME, "w", encoding = "utf-8") as file:
+            json.dump(applications,file,indent=4)
+            return True
+    except FileNotFoundError:
+        print("File not Found.")
+        return False
+    except OSError as error:
+        print(error)
+        return False
 
 def delete_application(applications):
     if not applications:
@@ -6,7 +39,7 @@ def delete_application(applications):
         return
     view_applications(applications)
     try:
-        number = int(input("Select an appplication number to delete: "))
+        number = int(input("Select an application number to delete: "))
     except ValueError:
         print("Invalid Input")
     else:
@@ -16,18 +49,23 @@ def delete_application(applications):
             while True:
                 confirmation = input("Are you sure you want to delete this application? (Y/N): ").strip().upper()
                 if confirmation == "Y":
+                    deleted = applications[number-1] 
                     del applications[number-1]
-                    print("Application Deleted Successfully.")
-                    print(f"Remaining Applications: {len(applications)}")
-                    break
+                    save = save_applications(applications)
+                    if save:
+                        print("Application Deleted Successfully.")
+                        print(f"Remaining Applications: {len(applications)}")
+                        break
+                    else:
+                        print(f"deleted application: {deleted} but not saved")
+                        applications.insert(number - 1, deleted)
+                        break
                 elif confirmation == "N":
                     print("Deletion Cancelled.")
                     print(f"Remaining Applications: {len(applications)}")
                     return
                 else:
                     print("Invalid confirmation. Enter Y or N.")
-                    continue
-                    
         else :
             print("Invalid Application Number.")
 
@@ -60,30 +98,55 @@ def update_application(applications):
             else:
                 if choice == 1:
                     company_name = get_required_field("Enter Company Name: ")
+                    c = application["company_name"]
                     application["company_name"] = company_name
-                    print("Application Updated Successfully")
-                    display_application(application,number)
+                    save = save_applications(applications)
+                    if save:
+                        print("Application Updated Successfully")
+                        display_application(application,number)
+                    else:
+                        application["company_name"] = c
                 elif choice == 2:
                     roll_no = get_required_field("Enter Roll Number: ")
+                    r = application["roll_no"]
                     application["roll_no"] = roll_no
-                    print("Application Updated Successfully")
-                    display_application(application,number)
+                    save = save_applications(applications)
+                    if save:
+                        print("Application Updated Successfully")
+                        display_application(application,number)
+                    else:
+                        application["roll_no"] = r
                 elif choice == 3:
                     location = get_required_field("Enter Location: ")
+                    l = application["location"]
                     application["location"] = location
-                    print("Application Updated Successfully")
-                    display_application(application,number)
+                    save = save_applications(applications)
+                    if save:
+                        print("Application Updated Successfully")
+                        display_application(application,number)
+                    else:
+                        application["location"] = l
                 elif choice == 4:
                     formatted_date = get_valid_date()
+                    d = application["date"]
                     application["date"] = formatted_date
-                    print("Application Updated Successfully")
-                    display_application(application,number)
+                    save = save_applications(applications)
+                    if save:
+                        print("Application Updated Successfully")
+                        display_application(application,number)
+                    else:
+                        application["date"] = d
                 elif choice == 5:
                     print("\nAllowed statuses:", ", ".join(valid_statuses))
                     status = get_valid_status()
+                    s = application["status"]
                     application["status"] = status
-                    print("Application Updated Successfully")
-                    display_application(application,number)
+                    save = save_applications(applications)
+                    if save:
+                        print("Application Updated Successfully")
+                        display_application(application,number)
+                    else:
+                        application["status"] = s
                 elif choice == 6:
                     print("Update cancelled.")
                     return
@@ -196,6 +259,7 @@ def get_valid_status():
         
 def add_applications(applications):
     count = get_application_count()
+    confirm = 0
 
     for i in range(count):
         application = {}
@@ -226,7 +290,17 @@ def add_applications(applications):
         application["status"] = status
 
         applications.append(application)
-        print(f"Application {i + 1} added successfully.")
+        save = save_applications(applications)
+        if save:
+            print(f"Application {i + 1} added successfully.")
+            confirm += 1
+        else:
+            print("Application not saved.")
+            applications.pop()
+            
+    return confirm
+            
+    
 
 def view_applications(applications):
     if not applications:
@@ -248,42 +322,48 @@ valid_statuses = [
     "Withdrawn",
 ]
 
+FILE_NAME = "applications.json"
+
 def main():
-    print("Welcome to PlaceTrack v0.0.9")
-
-    applications = []
+    print("Welcome to PlaceTrack v0.0.10")
     
-    while True:
-        display_menu()
+    applications = load_applications()
 
-        choice = input("Enter your choice number: ").strip()
+    if applications is not None : 
+        while True:
+            display_menu()
 
-        if choice == "1":
-            add_applications(applications)    
-            print("\nAll applications added successfully.")
+            choice = input("Enter your choice number: ").strip()
 
-        elif choice == "2":
-            view_applications(applications)
+            if choice == "1":
+                added = add_applications(applications)    
+                if added:
+                    print(f"\n {added} applications added successfully.")
 
-        elif choice == "3":
-            search_applications(applications)
+            elif choice == "2":
+                view_applications(applications)
 
-        elif choice == "4":
-            filter_applications(applications)
-            
-        elif choice == "5":
-            update_application(applications)
+            elif choice == "3":
+                search_applications(applications)
 
-        elif choice == "6":
-            delete_application(applications)
+            elif choice == "4":
+                filter_applications(applications)
+                
+            elif choice == "5":
+                update_application(applications)
 
-        elif choice == "7":
+            elif choice == "6":
+                delete_application(applications)
 
-            print("Thank you for using PlaceTrack!")
-            break
+            elif choice == "7":
 
-        else:
-            print("Invalid choice. Please try again.")
+                print("Thank you for using PlaceTrack!")
+                break
 
+            else:
+                print("Invalid choice. Please try again.")
+    else:
+        return  
+                
 if __name__ == "__main__":
     main()
