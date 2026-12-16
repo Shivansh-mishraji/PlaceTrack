@@ -1,15 +1,67 @@
 from datetime import datetime
 import json
+import uuid
+import os
+
+def update_field(applications, application, key, new_value):
+    key = "company_name"
+
+    old_value = application[key]
+    application[key] = new_value
+    save = save_applications(applications)
+    if save:
+        return True
+    else:
+        application[key] = old_value
+        return False
+
+def validate_application(application):
+    required_keys = {
+    "application_id",
+    "company_name",
+    "roll_no",
+    "location",
+    "date",
+    "status"
+    }
+    if not isinstance(application, dict):
+        return False
+
+    if not required_keys.issubset(application.keys()):
+        return False
+    for key in required_keys:
+        value = application[key]
+
+        if not isinstance(value, str):
+            return False
+
+        if not value.strip():
+            return False
+    if application["status"] not in valid_statuses:
+            return False
+    return True
+
+def find_application_by_id(applications, application_id):
+    for application in applications:
+        if application["application_id"] == application_id:
+            return application
+    return None
 
 def load_applications():
     try:
         with open(FILE_NAME, "r", encoding = "utf-8") as file:
             data = json.load(file)
-            if isinstance(data,list):
-                return data
-            else:
-                print("Data should be of List Data Type.")
+
+            if not isinstance(data, list):
+                print("Data must be a list.")
                 return None
+
+            for application in data:
+                if not validate_application(application):
+                    print("Invalid application data.")
+                    return None
+            return data
+            
     except FileNotFoundError:
         return []
     except json.JSONDecodeError:
@@ -23,16 +75,24 @@ def load_applications():
 
 def save_applications(applications):
     try:
-        with open(FILE_NAME, "w", encoding = "utf-8") as file:
-            json.dump(applications,file,indent=4)
-            return True
+        with open("applications.tmp", "w", encoding = "utf-8") as file:
+            json.dump(applications,file,indent=4)    
+        os.replace("applications.tmp", FILE_NAME)
+        return True
+        
     except FileNotFoundError:
         print("File not Found.")
         return False
     except OSError as error:
         print(error)
         return False
-
+    finally:
+        try:
+            if os.path.exists("applications.tmp"):
+                os.remove("applications.tmp")
+        except OSError as error:
+                print(error)
+                
 def delete_application(applications):
     if not applications:
         print("Applications Not Found.")
@@ -158,6 +218,7 @@ def update_application(applications):
 def display_application(application, i):
     print(f"\nApplication {i}")
     print("-----------------------------------")
+    print(f"application_id: {application['application_id']}")
     print(f"Company  : {application['company_name']}")
     print(f"roll_no  : {application['roll_no']}")
     print(f"Location : {application['location']}")
@@ -271,6 +332,9 @@ def add_applications(applications):
         company_name = get_required_field("Enter Company Name: ")
         application["company_name"] = company_name
         
+        #Universally Unique Identifier
+        id = str(uuid.uuid4())
+        application['application_id'] = id
 
         # Validate roll_no
         roll_no = get_required_field("Enter Roll Number: ")
@@ -299,8 +363,6 @@ def add_applications(applications):
             applications.pop()
             
     return confirm
-            
-    
 
 def view_applications(applications):
     if not applications:
