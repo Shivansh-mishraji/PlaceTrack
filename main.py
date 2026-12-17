@@ -283,7 +283,7 @@ def view_applications(applications):
     print(f"\nTotal applications: {len(applications)}")
 
 def main():
-    print("Welcome to PlaceTrack v0.0.10")
+    print("Welcome to PlaceTrack v0.1.0")
     
     applications = load_applications()
 
