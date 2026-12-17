@@ -1,0 +1,17 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Testing cache
+.pytest_cache/
+
+# Local application data
+applications.json
+applications.tmp
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env

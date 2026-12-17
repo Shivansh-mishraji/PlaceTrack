@@ -206,7 +206,9 @@ def get_valid_date():
             if date != formatted_date:
                 print("Date must be in DD-MM-YYYY format.")
                 continue
-            
+            if parsed_date.date() > datetime.now().date():
+                print("the application date is in the future.")
+                continue
             return formatted_date
         except ValueError:
             print("Invalid date. Enter a valid DD-MM-YYYY date.")

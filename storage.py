@@ -1,6 +1,7 @@
 import os
 from config import valid_statuses, FILE_NAME
 import json
+from datetime import datetime
 
 def validate_application(application):
     required_keys = {
@@ -26,6 +27,19 @@ def validate_application(application):
             return False
     if application["status"] not in valid_statuses:
             return False
+    try:
+        parsed_date = datetime.strptime(application["date"], "%d-%m-%Y")
+        formatted_date = (
+                    f"{parsed_date.day:02d}-"
+                    f"{parsed_date.month:02d}-"
+                    f"{parsed_date.year:04d}"
+                )
+        if application["date"] != formatted_date:
+            return False
+        if parsed_date.date() > datetime.now().date():
+            return False
+    except ValueError:
+                return False
     return True
 
 def load_applications():
